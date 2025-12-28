@@ -6,8 +6,9 @@ Figma plugin for automated localization of App Store / Google Play screenshots. 
 
 - **Frame Scanning** — extracts all text layers from selected frames
 - **Selective Translation** — choose which texts to translate
-- **35+ Languages** — European, Asian, and RTL (Arabic, Hebrew)
-- **AI Translation** — via OpenRouter API (Gemini, GPT, Claude)
+- **36 Languages** — European, Asian, and RTL (Arabic, Hebrew)
+- **AI Translation** — via OpenRouter API (Gemini, GPT, Claude, or any custom model)
+- **Custom Models** — use any OpenRouter model by entering its slug
 - **Style Preservation** — gradients, fills, and text styles carry over to copies
 - **RTL Support** — automatic right alignment for Arabic and Hebrew
 - **Custom Prompts** — add context for more accurate translations
@@ -38,7 +39,7 @@ In Figma: **Plugins → Development → ASO Screenshot Localizer**
 ### 4. Configure
 
 - **API Key** — your OpenRouter key
-- **Model** — choose AI model (Gemini Flash is fast and cheap)
+- **Model** — choose AI model or select "Custom" to enter any model slug
 - **Source Language** — original language or auto-detect
 - **Target Languages** — select languages for translation
 
@@ -46,6 +47,18 @@ In Figma: **Plugins → Development → ASO Screenshot Localizer**
 
 1. Click **"Translate"** — plugin sends texts to AI
 2. Click **"Create Copies"** — localized frames appear below originals
+
+## Custom Models
+
+Select "Custom..." from the model dropdown and enter any OpenRouter model slug:
+
+```
+xiaomi/mimo-v2-flash:free
+meta-llama/llama-3-70b-instruct
+mistralai/mistral-large
+```
+
+Browse available models at [openrouter.ai/models](https://openrouter.ai/models)
 
 ## Custom Prompts
 
@@ -69,22 +82,28 @@ Translate with ASO in mind — text should be catchy and persuasive.
 
 ## Supported Languages
 
-| European | Asian | RTL |
-|----------|-------|-----|
-| English (US/UK) | Japanese | Arabic |
-| German | Korean | Hebrew |
-| French | Chinese Simplified | |
-| Spanish (ES/Latam) | Chinese Traditional | |
-| Italian | Thai | |
-| Portuguese (PT/BR) | Vietnamese | |
-| Dutch | Indonesian | |
-| Polish | Malay | |
-| Russian | Hindi | |
-| Ukrainian | | |
-| Swedish, Norwegian, Danish, Finnish | | |
-| Greek, Czech, Slovak | | |
-| Hungarian, Romanian, Croatian, Catalan | | |
-| Turkish | | |
+| Code | Language | Code | Language |
+|------|----------|------|----------|
+| en | English (US) | ja | Japanese |
+| en-GB | English (UK) | ko | Korean |
+| de | German | zh-CN | Chinese Simplified |
+| fr | French | zh-TW | Chinese Traditional |
+| es | Spanish | th | Thai |
+| es-MX | Spanish (Latam) | vi | Vietnamese |
+| it | Italian | id | Indonesian |
+| pt | Portuguese | ms | Malay |
+| pt-BR | Portuguese (BR) | hi | Hindi |
+| nl | Dutch | ar | Arabic * |
+| pl | Polish | he | Hebrew * |
+| ru | Russian | tr | Turkish |
+| uk | Ukrainian | sv | Swedish |
+| el | Greek | no | Norwegian |
+| cs | Czech | da | Danish |
+| sk | Slovak | fi | Finnish |
+| hu | Hungarian | hr | Croatian |
+| ro | Romanian | ca | Catalan |
+
+\* RTL languages — automatically aligned right
 
 ## AI Models
 
@@ -92,8 +111,10 @@ Translate with ASO in mind — text should be catchy and persuasive.
 |-------|-------|---------|------|
 | Gemini 2.5 Flash | Fast | Good | Cheap |
 | Gemini 2.5 Pro | Medium | Excellent | Medium |
+| Gemini 3 Pro Preview | Medium | Excellent | Medium |
 | GPT-5.2 | Medium | Excellent | Expensive |
 | Claude Sonnet 4 | Medium | Excellent | Medium |
+| Custom | Varies | Varies | Varies |
 
 ## Project Structure
 
@@ -108,7 +129,7 @@ Translate with ASO in mind — text should be catchy and persuasive.
 
 The plugin automatically saves to localStorage:
 - API key
-- Selected model
+- Selected model (including custom model slug)
 - Source language
 - Custom prompt
 - Excluded texts
