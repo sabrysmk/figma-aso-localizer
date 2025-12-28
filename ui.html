@@ -228,7 +228,7 @@
 </head>
 <body>
   <h2>🌍 ASO Screenshot Localizer v2</h2>
-  
+
   <div class="section">
     <div class="row">
       <div>
@@ -236,102 +236,106 @@
         <input type="password" id="apiKey" placeholder="sk-or-v1-..." />
       </div>
       <div>
-        <label>Модель</label>
+        <label>Model</label>
         <select id="model">
           <option value="google/gemini-2.5-flash">Gemini 2.5 Flash</option>
           <option value="google/gemini-2.5-pro">Gemini 2.5 Pro</option>
           <option value="google/gemini-3-pro-preview">Gemini 3 Pro Preview</option>
           <option value="openai/gpt-5.2">GPT-5.2</option>
           <option value="anthropic/claude-sonnet-4">Claude Sonnet 4</option>
+          <option value="custom">Custom...</option>
         </select>
       </div>
     </div>
-    <div class="hint">openrouter.ai/keys</div>
+    <div id="customModelRow" style="display: none; margin-top: 6px;">
+      <input type="text" id="customModel" placeholder="e.g. xiaomi/mimo-v2-flash:free" />
+    </div>
+    <div class="hint">openrouter.ai/keys · <a href="https://openrouter.ai/models" target="_blank" style="color: #18A0FB;">models</a></div>
   </div>
   
   <div class="section">
-    <label>Исходный язык</label>
+    <label>Source Language</label>
     <select id="sourceLang">
-      <option value="auto">🔍 Авто-определение</option>
-      <option value="Russian" selected>Русский</option>
-      <option value="English">English</option>
+      <option value="auto">🔍 Auto-detect</option>
+      <option value="English" selected>English</option>
+      <option value="Russian">Russian</option>
     </select>
   </div>
-  
+
   <div class="section">
-    <label>Целевые языки (можно несколько)</label>
+    <label>Target Languages</label>
     <div class="lang-grid" id="langGrid"></div>
     <div class="hint">
-      <button class="toggle-btn" id="selectAllBtn">Выбрать все</button>
-      <button class="toggle-btn" id="selectNoneBtn">Снять все</button>
+      <button class="toggle-btn" id="selectAllBtn">Select All</button>
+      <button class="toggle-btn" id="selectNoneBtn">Clear All</button>
     </div>
   </div>
-  
+
   <div class="section">
-    <button class="btn-secondary" id="scanBtn">🔍 Сканировать выделенные фреймы</button>
+    <button class="btn-secondary" id="scanBtn">🔍 Scan Selected Frames</button>
   </div>
-  
+
   <div class="section" id="framesSection" style="display: none;">
-    <label>Найденные фреймы</label>
+    <label>Found Frames</label>
     <div class="frames-list" id="framesList"></div>
   </div>
-  
+
   <details>
-    <summary>⚙️ Настройки промпта</summary>
+    <summary>⚙️ Prompt Settings</summary>
     <div class="section" style="margin-top: 8px;">
       <label>System Prompt</label>
       <textarea id="systemPrompt"></textarea>
-      <div class="hint">Переменные: {SOURCE_LANG}, {TARGET_LANG}, {TEXTS_JSON}</div>
+      <div class="hint">Variables: {SOURCE_LANG}, {TARGET_LANG}, {TEXTS_JSON}</div>
     </div>
   </details>
-  
+
   <div id="statusArea"></div>
-  
+
   <div class="actions">
-    <button class="btn-primary" id="translateBtn" disabled>🤖 Перевести</button>
-    <button class="btn-success" id="createBtn" disabled>✅ Создать копии</button>
+    <button class="btn-primary" id="translateBtn" disabled>🤖 Translate</button>
+    <button class="btn-success" id="createBtn" disabled>✅ Create Copies</button>
   </div>
 
   <script>
     (function() {
       // === LANGUAGES ===
       var LANGUAGES = [
-        { code: 'en', name: 'English (US)' },
-        { code: 'en-GB', name: 'English (UK)' },
-        { code: 'de', name: 'Deutsch' },
-        { code: 'fr', name: 'Français' },
-        { code: 'es', name: 'Español' },
-        { code: 'es-MX', name: 'Español (Latam)' },
-        { code: 'it', name: 'Italiano' },
-        { code: 'pt', name: 'Português' },
-        { code: 'pt-BR', name: 'Português (BR)' },
-        { code: 'nl', name: 'Nederlands' },
-        { code: 'pl', name: 'Polski' },
-        { code: 'ru', name: 'Русский' },
-        { code: 'uk', name: 'Українська' },
-        { code: 'ja', name: '日本語' },
-        { code: 'ko', name: '한국어' },
-        { code: 'zh-CN', name: '简体中文' },
-        { code: 'zh-TW', name: '繁體中文' },
-        { code: 'th', name: 'ไทย' },
-        { code: 'vi', name: 'Tiếng Việt' },
-        { code: 'id', name: 'Indonesia' },
-        { code: 'ms', name: 'Melayu' },
-        { code: 'hi', name: 'हिन्दी' },
-        { code: 'ar', name: 'العربية' },
-        { code: 'he', name: 'עברית' },
-        { code: 'tr', name: 'Türkçe' },
-        { code: 'sv', name: 'Svenska' },
-        { code: 'no', name: 'Norsk' },
-        { code: 'da', name: 'Dansk' },
-        { code: 'fi', name: 'Suomi' },
-        { code: 'el', name: 'Ελληνικά' },
-        { code: 'cs', name: 'Čeština' },
-        { code: 'sk', name: 'Slovenčina' },
-        { code: 'hu', name: 'Magyar' },
-        { code: 'ro', name: 'Română' },
-        { code: 'hr', name: 'Hrvatski' },
-        { code: 'ca', name: 'Català' }
+        { code: 'en', name: 'en – English (US)' },
+        { code: 'en-GB', name: 'en-GB – English (UK)' },
+        { code: 'de', name: 'de – German' },
+        { code: 'fr', name: 'fr – French' },
+        { code: 'es', name: 'es – Spanish' },
+        { code: 'es-MX', name: 'es-MX – Spanish (Latam)' },
+        { code: 'it', name: 'it – Italian' },
+        { code: 'pt', name: 'pt – Portuguese' },
+        { code: 'pt-BR', name: 'pt-BR – Portuguese (BR)' },
+        { code: 'nl', name: 'nl – Dutch' },
+        { code: 'pl', name: 'pl – Polish' },
+        { code: 'ru', name: 'ru – Russian' },
+        { code: 'uk', name: 'uk – Ukrainian' },
+        { code: 'ja', name: 'ja – Japanese' },
+        { code: 'ko', name: 'ko – Korean' },
+        { code: 'zh-CN', name: 'zh-CN – Chinese Simplified' },
+        { code: 'zh-TW', name: 'zh-TW – Chinese Traditional' },
+        { code: 'th', name: 'th – Thai' },
+        { code: 'vi', name: 'vi – Vietnamese' },
+        { code: 'id', name: 'id – Indonesian' },
+        { code: 'ms', name: 'ms – Malay' },
+        { code: 'hi', name: 'hi – Hindi' },
+        { code: 'ar', name: 'ar – Arabic' },
+        { code: 'he', name: 'he – Hebrew' },
+        { code: 'tr', name: 'tr – Turkish' },
+        { code: 'sv', name: 'sv – Swedish' },
+        { code: 'no', name: 'no – Norwegian' },
+        { code: 'da', name: 'da – Danish' },
+        { code: 'fi', name: 'fi – Finnish' },
+        { code: 'el', name: 'el – Greek' },
+        { code: 'cs', name: 'cs – Czech' },
+        { code: 'sk', name: 'sk – Slovak' },
+        { code: 'hu', name: 'hu – Hungarian' },
+        { code: 'ro', name: 'ro – Romanian' },
+        { code: 'hr', name: 'hr – Croatian' },
+        { code: 'ca', name: 'ca – Catalan' }
       ];
       
       var DEFAULT_PROMPT = 'You are an expert ASO (App Store Optimization) translator for mobile app screenshots.\n\nRULES:\n1. Keep translations SHORT and PUNCHY - these appear on app store screenshots\n2. Preserve marketing tone and emotional impact\n3. Adapt idioms naturally, never translate literally\n4. Match the length and brevity of original text\n5. Return ONLY valid JSON array, no explanations or markdown\n\nSource: {SOURCE_LANG}\nTarget: {TARGET_LANG}\n\nTexts to translate:\n{TEXTS_JSON}\n\nReturn JSON array with translations in same order:\n["translation1", "translation2", ...]';
@@ -339,6 +343,8 @@
       // === ELEMENTS ===
       var apiKeyInput = document.getElementById('apiKey');
       var modelSelect = document.getElementById('model');
+      var customModelRow = document.getElementById('customModelRow');
+      var customModelInput = document.getElementById('customModel');
       var sourceLangSelect = document.getElementById('sourceLang');
       var langGrid = document.getElementById('langGrid');
       var scanBtn = document.getElementById('scanBtn');
@@ -365,11 +371,15 @@
             var settings = JSON.parse(saved);
             if (settings.apiKey) apiKeyInput.value = settings.apiKey;
             if (settings.model) modelSelect.value = settings.model;
+            if (settings.customModel) customModelInput.value = settings.customModel;
             if (settings.sourceLang) sourceLangSelect.value = settings.sourceLang;
             if (settings.prompt) systemPromptInput.value = settings.prompt;
             if (settings.excludedTexts) excludedTexts = settings.excludedTexts;
           }
         } catch(e) {}
+
+        // Show/hide custom model input
+        toggleCustomModelInput();
         
         if (!systemPromptInput.value) {
           systemPromptInput.value = DEFAULT_PROMPT;
@@ -387,11 +397,15 @@
         
         // Save settings on change
         apiKeyInput.onchange = saveSettings;
-        modelSelect.onchange = saveSettings;
+        modelSelect.onchange = function() {
+          toggleCustomModelInput();
+          saveSettings();
+        };
+        customModelInput.onchange = saveSettings;
         sourceLangSelect.onchange = saveSettings;
         systemPromptInput.onchange = saveSettings;
         
-        showStatus('Выдели фреймы и нажми "Сканировать"', 'info');
+        showStatus('Select frames and click "Scan Selected Frames"', 'info');
       }
       
       function saveSettings() {
@@ -399,11 +413,27 @@
           localStorage.setItem('aso_localizer_settings', JSON.stringify({
             apiKey: apiKeyInput.value,
             model: modelSelect.value,
+            customModel: customModelInput.value,
             sourceLang: sourceLangSelect.value,
             prompt: systemPromptInput.value,
             excludedTexts: excludedTexts
           }));
         } catch(e) {}
+      }
+
+      function toggleCustomModelInput() {
+        if (modelSelect.value === 'custom') {
+          customModelRow.style.display = 'block';
+        } else {
+          customModelRow.style.display = 'none';
+        }
+      }
+
+      function getSelectedModel() {
+        if (modelSelect.value === 'custom') {
+          return customModelInput.value.trim();
+        }
+        return modelSelect.value;
       }
       
       function renderLanguages() {
@@ -487,8 +517,8 @@
           }
 
           html += '<div class="frame-actions">';
-          html += '<button class="toggle-btn frame-select-all" data-frame-id="' + f.id + '">Все</button>';
-          html += '<button class="toggle-btn frame-select-none" data-frame-id="' + f.id + '">Ничего</button>';
+          html += '<button class="toggle-btn frame-select-all" data-frame-id="' + f.id + '">All</button>';
+          html += '<button class="toggle-btn frame-select-none" data-frame-id="' + f.id + '">None</button>';
           html += '</div>';
 
           html += '</div>';
@@ -544,7 +574,7 @@
           };
         }
 
-        showStatus('Найдено ' + scannedFrames.length + ' фреймов, ' + selectedTexts + '/' + totalTexts + ' текстов выбрано', 'info');
+        showStatus('Found ' + scannedFrames.length + ' frames, ' + selectedTexts + '/' + totalTexts + ' texts selected', 'info');
       }
 
       function toggleFrameTexts(frameId, checked) {
@@ -590,12 +620,12 @@
           }
         }
 
-        showStatus('Найдено ' + scannedFrames.length + ' фреймов, ' + totalSelected + '/' + totalTexts + ' текстов выбрано', 'info');
+        showStatus('Found ' + scannedFrames.length + ' frames, ' + totalSelected + '/' + totalTexts + ' texts selected', 'info');
       }
 
       // === SCAN ===
       function doScan() {
-        scanBtn.innerHTML = '⏳ Сканирую...';
+        scanBtn.innerHTML = '⏳ Scanning...';
         parent.postMessage({ pluginMessage: { type: 'scan' } }, '*');
       }
       
@@ -603,27 +633,32 @@
       async function doTranslate() {
         var apiKey = apiKeyInput.value.trim();
         if (!apiKey) {
-          showStatus('Введи API ключ', 'error');
+          showStatus('Enter API key', 'error');
           return;
         }
-        
+
         var selectedLangs = getSelectedLanguages();
         if (selectedLangs.length === 0) {
-          showStatus('Выбери хотя бы один язык', 'error');
+          showStatus('Select at least one language', 'error');
           return;
         }
-        
+
         if (scannedFrames.length === 0) {
-          showStatus('Сначала сканируй фреймы', 'error');
+          showStatus('Scan frames first', 'error');
           return;
         }
-        
+
+        var model = getSelectedModel();
+        if (!model) {
+          showStatus('Enter custom model slug', 'error');
+          return;
+        }
+
         translateBtn.disabled = true;
-        translateBtn.innerHTML = '<span class="loader"></span>Перевожу...';
+        translateBtn.innerHTML = '<span class="loader"></span>Translating...';
         translations = {};
-        
+
         var sourceLang = sourceLangSelect.value;
-        var model = modelSelect.value;
         var promptTemplate = systemPromptInput.value;
         
         // Collect all texts (skip excluded)
@@ -641,9 +676,9 @@
         }
 
         if (allTexts.length === 0) {
-          showStatus('Нет текстов для перевода. Выбери хотя бы один текст.', 'error');
+          showStatus('No texts to translate. Select at least one text.', 'error');
           translateBtn.disabled = false;
-          translateBtn.innerHTML = '🤖 Перевести';
+          translateBtn.innerHTML = '🤖 Translate';
           return;
         }
         
@@ -652,7 +687,7 @@
           
           for (var li = 0; li < selectedLangs.length; li++) {
             var lang = selectedLangs[li];
-            showStatus('Перевожу на ' + lang.name + ' (' + (li + 1) + '/' + selectedLangs.length + ')...', 'info');
+            showStatus('Translating to ' + lang.name + ' (' + (li + 1) + '/' + selectedLangs.length + ')...', 'info');
             
             var prompt = promptTemplate
               .replace('{SOURCE_LANG}', sourceLang === 'auto' ? 'detect automatically' : sourceLang)
@@ -675,14 +710,14 @@
             completed++;
           }
           
-          showStatus('✅ Переведено на ' + completed + ' языков. Нажми "Создать копии"', 'success');
+          showStatus('✅ Translated to ' + completed + ' languages. Click "Create Copies"', 'success');
           createBtn.disabled = false;
-          
+
         } catch (error) {
-          showStatus('Ошибка: ' + error.message, 'error');
+          showStatus('Error: ' + error.message, 'error');
         } finally {
           translateBtn.disabled = false;
-          translateBtn.innerHTML = '🤖 Перевести';
+          translateBtn.innerHTML = '🤖 Translate';
         }
       }
       
@@ -713,7 +748,7 @@
         // Parse JSON from response
         var jsonMatch = content.match(/\[[\s\S]*\]/);
         if (!jsonMatch) {
-          throw new Error('Не удалось распарсить ответ: ' + content.substring(0, 100));
+          throw new Error('Failed to parse response: ' + content.substring(0, 100));
         }
         
         return JSON.parse(jsonMatch[0]);
@@ -722,7 +757,7 @@
       // === CREATE ===
       function doCreate() {
         var selectedLangs = getSelectedLanguages();
-        
+
         parent.postMessage({
           pluginMessage: {
             type: 'create-localized',
@@ -731,10 +766,10 @@
             languages: selectedLangs
           }
         }, '*');
-        
+
         createBtn.disabled = true;
-        createBtn.innerHTML = '<span class="loader"></span>Создаю...';
-        showStatus('Создаю локализованные копии...', 'info');
+        createBtn.innerHTML = '<span class="loader"></span>Creating...';
+        showStatus('Creating localized copies...', 'info');
       }
       
       // === MESSAGES FROM PLUGIN ===
@@ -745,7 +780,7 @@
         console.log('UI received:', msg.type);
         
         if (msg.type === 'scan-result') {
-          scanBtn.innerHTML = '🔍 Сканировать выделенные фреймы';
+          scanBtn.innerHTML = '🔍 Scan Selected Frames';
 
           if (msg.error) {
             showStatus(msg.error, 'error');
@@ -759,7 +794,7 @@
           createBtn.disabled = true;
 
           if (scannedFrames.length === 0) {
-            showStatus('Фреймы не найдены или не содержат текст', 'error');
+            showStatus('No frames found or frames contain no text', 'error');
             framesSection.style.display = 'none';
             translateBtn.disabled = true;
           } else {
@@ -770,13 +805,13 @@
         }
         
         if (msg.type === 'create-result') {
-          createBtn.innerHTML = '✅ Создать копии';
-          
+          createBtn.innerHTML = '✅ Create Copies';
+
           if (msg.success) {
-            showStatus('✅ Создано ' + msg.count + ' локализованных фреймов!', 'success');
+            showStatus('✅ Created ' + msg.count + ' localized frames!', 'success');
             createBtn.disabled = true;
           } else {
-            showStatus('Ошибка: ' + msg.error, 'error');
+            showStatus('Error: ' + msg.error, 'error');
             createBtn.disabled = false;
           }
         }

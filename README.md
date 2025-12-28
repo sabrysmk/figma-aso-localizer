@@ -1,124 +1,124 @@
 # ASO Screenshot Localizer v2
 
-Figma-плагин для автоматической локализации скриншотов App Store / Google Play. Переводит текст на выбранные языки с помощью AI и создаёт готовые копии фреймов.
+Figma plugin for automated localization of App Store / Google Play screenshots. Translates text to selected languages using AI and creates ready-to-use localized frame copies.
 
-## Возможности
+## Features
 
-- **Сканирование фреймов** — извлекает все текстовые слои из выделенных фреймов
-- **Выборочный перевод** — можно выбрать какие именно тексты переводить
-- **35+ языков** — от европейских до азиатских и RTL (арабский, иврит)
-- **AI-перевод** — через OpenRouter API (Gemini, GPT, Claude)
-- **Сохранение стилей** — градиенты, заливки и текстовые стили переносятся в копии
-- **RTL поддержка** — автоматическое выравнивание для арабского и иврита
-- **Кастомный промпт** — можно добавить контекст для более точного перевода
+- **Frame Scanning** — extracts all text layers from selected frames
+- **Selective Translation** — choose which texts to translate
+- **35+ Languages** — European, Asian, and RTL (Arabic, Hebrew)
+- **AI Translation** — via OpenRouter API (Gemini, GPT, Claude)
+- **Style Preservation** — gradients, fills, and text styles carry over to copies
+- **RTL Support** — automatic right alignment for Arabic and Hebrew
+- **Custom Prompts** — add context for more accurate translations
 
-## Установка
+## Installation
 
-1. Скачай или клонируй репозиторий
-2. В Figma: **Plugins → Development → Import plugin from manifest**
-3. Выбери файл `manifest.json`
+1. Download or clone this repository
+2. In Figma: **Plugins → Development → Import plugin from manifest**
+3. Select the `manifest.json` file
 
-## Использование
+## Usage
 
-### 1. Получи API ключ
+### 1. Get an API Key
 
-Зарегистрируйся на [openrouter.ai](https://openrouter.ai) и создай API ключ.
+Register at [openrouter.ai](https://openrouter.ai) and create an API key.
 
-### 2. Запусти плагин
+### 2. Launch the Plugin
 
-В Figma: **Plugins → Development → ASO Screenshot Localizer**
+In Figma: **Plugins → Development → ASO Screenshot Localizer**
 
-### 3. Сканирование
+### 3. Scan Frames
 
-1. Выдели фреймы со скриншотами
-2. Нажми **"Сканировать выделенные фреймы"**
-3. Раскрой каждый фрейм чтобы увидеть текстовые поля
-4. Сними галочки с текстов которые не нужно переводить
+1. Select frames with screenshots
+2. Click **"Scan Selected Frames"**
+3. Expand each frame to see text fields
+4. Uncheck texts you don't want to translate
 
-### 4. Настройка
+### 4. Configure
 
-- **API Key** — ключ от OpenRouter
-- **Модель** — выбери AI модель (Gemini Flash — быстрая и дешёвая)
-- **Исходный язык** — язык оригинала или авто-определение
-- **Целевые языки** — отметь языки для перевода
+- **API Key** — your OpenRouter key
+- **Model** — choose AI model (Gemini Flash is fast and cheap)
+- **Source Language** — original language or auto-detect
+- **Target Languages** — select languages for translation
 
-### 5. Перевод и создание
+### 5. Translate and Create
 
-1. Нажми **"Перевести"** — плагин отправит тексты в AI
-2. Нажми **"Создать копии"** — появятся локализованные фреймы под оригиналами
+1. Click **"Translate"** — plugin sends texts to AI
+2. Click **"Create Copies"** — localized frames appear below originals
 
-## Кастомный промпт
+## Custom Prompts
 
-В разделе "Настройки промпта" можно добавить контекст для AI:
-
-```
-Это скриншоты приложения для трекинга привычек.
-
-Экран 1: Онбординг
-- "Начни сегодня" — мотивационный призыв
-- "Твои привычки" — заголовок списка
-
-Переводи с учётом ASO — текст должен быть продающим.
-```
-
-### Переменные в промпте
-
-- `{SOURCE_LANG}` — исходный язык
-- `{TARGET_LANG}` — целевой язык
-- `{TEXTS_JSON}` — JSON массив текстов для перевода
-
-## Поддерживаемые языки
-
-| Европейские | Азиатские | RTL |
-|-------------|-----------|-----|
-| English (US/UK) | 日本語 | العربية |
-| Deutsch | 한국어 | עברית |
-| Français | 简体中文 | |
-| Español (ES/Latam) | 繁體中文 | |
-| Italiano | ไทย | |
-| Português (PT/BR) | Tiếng Việt | |
-| Nederlands | Indonesia | |
-| Polski | Melayu | |
-| Русский | हिन्दी | |
-| Українська | | |
-| Svenska, Norsk, Dansk, Suomi | | |
-| Ελληνικά, Čeština, Slovenčina | | |
-| Magyar, Română, Hrvatski, Català | | |
-| Türkçe | | |
-
-## AI Модели
-
-| Модель | Скорость | Качество | Цена |
-|--------|----------|----------|------|
-| Gemini 2.5 Flash | Быстрая | Хорошее | Дешёвая |
-| Gemini 2.5 Pro | Средняя | Отличное | Средняя |
-| GPT-5.2 | Средняя | Отличное | Дорогая |
-| Claude Sonnet 4 | Средняя | Отличное | Средняя |
-
-## Структура проекта
+In "Prompt Settings" you can add context for AI:
 
 ```
-├── manifest.json    # Конфигурация плагина
-├── code.js          # Backend — работа с Figma API
-├── ui.html          # Frontend — интерфейс и API вызовы
+This is a habit tracking app.
+
+Screen 1: Onboarding
+- "Start Today" — motivational call-to-action
+- "Your Habits" — list header
+
+Translate with ASO in mind — text should be catchy and persuasive.
+```
+
+### Prompt Variables
+
+- `{SOURCE_LANG}` — source language
+- `{TARGET_LANG}` — target language
+- `{TEXTS_JSON}` — JSON array of texts to translate
+
+## Supported Languages
+
+| European | Asian | RTL |
+|----------|-------|-----|
+| English (US/UK) | Japanese | Arabic |
+| German | Korean | Hebrew |
+| French | Chinese Simplified | |
+| Spanish (ES/Latam) | Chinese Traditional | |
+| Italian | Thai | |
+| Portuguese (PT/BR) | Vietnamese | |
+| Dutch | Indonesian | |
+| Polish | Malay | |
+| Russian | Hindi | |
+| Ukrainian | | |
+| Swedish, Norwegian, Danish, Finnish | | |
+| Greek, Czech, Slovak | | |
+| Hungarian, Romanian, Croatian, Catalan | | |
+| Turkish | | |
+
+## AI Models
+
+| Model | Speed | Quality | Cost |
+|-------|-------|---------|------|
+| Gemini 2.5 Flash | Fast | Good | Cheap |
+| Gemini 2.5 Pro | Medium | Excellent | Medium |
+| GPT-5.2 | Medium | Excellent | Expensive |
+| Claude Sonnet 4 | Medium | Excellent | Medium |
+
+## Project Structure
+
+```
+├── manifest.json    # Plugin configuration
+├── code.js          # Backend — Figma API interactions
+├── ui.html          # Frontend — UI and API calls
 └── README.md
 ```
 
-## Сохранение настроек
+## Settings Persistence
 
-Плагин автоматически сохраняет в localStorage:
-- API ключ
-- Выбранную модель
-- Исходный язык
-- Кастомный промпт
-- Исключённые тексты
+The plugin automatically saves to localStorage:
+- API key
+- Selected model
+- Source language
+- Custom prompt
+- Excluded texts
 
-## Известные ограничения
+## Known Limitations
 
-- Шрифты должны быть доступны в вашем Figma workspace
-- Тексты со смешанными стилями (разные шрифты в одном поле) могут работать некорректно
-- Каждый язык переводится отдельным запросом к API
+- Fonts must be available in your Figma workspace
+- Texts with mixed styles (different fonts in one field) may not work correctly
+- Each language is translated with a separate API request
 
-## Лицензия
+## License
 
 MIT

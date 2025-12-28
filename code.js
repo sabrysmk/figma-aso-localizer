@@ -1,9 +1,9 @@
 // ASO Screenshot Localizer v2 - Figma Plugin
-// Локализация скриншотов с созданием копий фреймов
+// Screenshot localization with frame cloning
 
 figma.showUI(__html__, { width: 480, height: 700 });
 
-// Собираем все текстовые слои из ноды
+// Collect all text layers from node
 function collectTextNodes(node) {
   var textNodes = [];
   
@@ -22,7 +22,7 @@ function collectTextNodes(node) {
   return textNodes;
 }
 
-// Получаем уникальные шрифты
+// Get unique fonts
 function collectFonts(textNodes) {
   var fonts = [];
   var seen = {};
@@ -38,7 +38,7 @@ function collectFonts(textNodes) {
         fonts.push(fontName);
       }
     } else {
-      // Смешанные шрифты
+      // Mixed fonts
       var len = node.characters.length;
       for (var j = 0; j < len; j++) {
         var font = node.getRangeFontName(j, j + 1);
@@ -56,16 +56,16 @@ function collectFonts(textNodes) {
   return fonts;
 }
 
-// Загружаем шрифты
+// Load fonts
 async function loadFonts(fonts) {
   for (var i = 0; i < fonts.length; i++) {
     await figma.loadFontAsync(fonts[i]);
   }
 }
 
-// Находим соответствующую текстовую ноду в клоне по пути
+// Find corresponding text node in clone by path
 function findTextNodeByPath(clone, originalNode, originalRoot) {
-  // Строим путь от оригинальной ноды до корня
+  // Build path from original node to root
   var path = [];
   var current = originalNode;
   
@@ -82,7 +82,7 @@ function findTextNodeByPath(clone, originalNode, originalRoot) {
     current = parent;
   }
   
-  // Идём по пути в клоне
+  // Navigate path in clone
   var node = clone;
   for (var j = 0; j < path.length; j++) {
     if (node && 'children' in node && node.children[path[j]]) {
@@ -95,14 +95,14 @@ function findTextNodeByPath(clone, originalNode, originalRoot) {
   return node && node.type === 'TEXT' ? node : null;
 }
 
-// RTL языки (справа налево)
+// RTL languages (right-to-left)
 var RTL_LANGUAGES = ['ar', 'he'];
 
 function isRTL(langCode) {
   return RTL_LANGUAGES.indexOf(langCode) !== -1;
 }
 
-// Обработка сообщений от UI
+// Handle messages from UI
 figma.ui.onmessage = async function(msg) {
   console.log('Plugin received:', msg.type);
   
@@ -110,8 +110,8 @@ figma.ui.onmessage = async function(msg) {
     var selection = figma.currentPage.selection;
     
     if (selection.length === 0) {
-      figma.ui.postMessage({ type: 'scan-result', frames: [], error: 'Выдели фреймы со скриншотами' });
-      figma.notify('⚠️ Сначала выдели фреймы', { error: true });
+      figma.ui.postMessage({ type: 'scan-result', frames: [], error: 'Select frames with screenshots' });
+      figma.notify('⚠️ Select frames first', { error: true });
       return;
     }
     
@@ -151,72 +151,72 @@ figma.ui.onmessage = async function(msg) {
       for (var k = 0; k < frames.length; k++) {
         totalTexts += frames[k].texts.length;
       }
-      figma.notify('✅ Найдено ' + frames.length + ' фреймов, ' + totalTexts + ' текстов');
+      figma.notify('✅ Found ' + frames.length + ' frames, ' + totalTexts + ' texts');
     } else {
-      figma.notify('⚠️ Фреймы не содержат текста', { error: true });
+      figma.notify('⚠️ Frames contain no text', { error: true });
     }
   }
   
   if (msg.type === 'create-localized') {
-    // msg.frames - оригинальные фреймы
+    // msg.frames - original frames
     // msg.translations - { langCode: { frameId: { textId: translatedText } } }
     // msg.languages - [{ code, name }]
-    
+
     try {
       var createdCount = 0;
       var languages = msg.languages;
       var translations = msg.translations;
-      
+
       for (var li = 0; li < languages.length; li++) {
         var lang = languages[li];
         var langTranslations = translations[lang.code];
-        
+
         if (!langTranslations) continue;
-        
+
         for (var fi = 0; fi < msg.frames.length; fi++) {
           var frameInfo = msg.frames[fi];
           var frameTranslations = langTranslations[frameInfo.id];
-          
+
           if (!frameTranslations) continue;
-          
-          // Находим оригинальный фрейм
+
+          // Find original frame
           var originalFrame = figma.getNodeById(frameInfo.id);
           if (!originalFrame) continue;
-          
-          // Собираем шрифты и загружаем
+
+          // Collect and load fonts
           var textNodes = collectTextNodes(originalFrame);
           var fonts = collectFonts(textNodes);
           await loadFonts(fonts);
-          
-          // Клонируем фрейм
+
+          // Clone frame
           var clone = originalFrame.clone();
-          
-          // Позиционируем: снизу от оригинала, с отступом 160px
+
+          // Position below original with 160px gap
           clone.x = originalFrame.x;
           clone.y = originalFrame.y + (originalFrame.height + 160) * (li + 1);
-          
-          // Переименовываем
+
+          // Rename
           clone.name = originalFrame.name + ' [' + lang.code.toUpperCase() + ']';
-          
-          // Заменяем тексты
+
+          // Replace texts
           for (var ti = 0; ti < textNodes.length; ti++) {
             var originalTextNode = textNodes[ti];
             var newText = frameTranslations[originalTextNode.id];
 
             if (newText) {
-              // Находим соответствующую ноду в клоне
+              // Find corresponding node in clone
               var cloneTextNode = findTextNodeByPath(clone, originalTextNode, originalFrame);
 
               if (cloneTextNode) {
-                // Сохраняем стили перед изменением текста
+                // Save styles before changing text
                 var savedFills = cloneTextNode.fills;
                 var savedFillStyleId = cloneTextNode.fillStyleId;
                 var savedTextStyleId = cloneTextNode.textStyleId;
 
-                // Меняем текст
+                // Change text
                 cloneTextNode.characters = newText;
 
-                // Восстанавливаем стили (fills включает градиенты)
+                // Restore styles (fills includes gradients)
                 if (savedFillStyleId && savedFillStyleId !== figma.mixed) {
                   cloneTextNode.fillStyleId = savedFillStyleId;
                 } else if (savedFills && savedFills !== figma.mixed) {
@@ -227,7 +227,7 @@ figma.ui.onmessage = async function(msg) {
                   cloneTextNode.textStyleId = savedTextStyleId;
                 }
 
-                // Для RTL языков меняем выравнивание на правое
+                // For RTL languages change alignment to right
                 if (isRTL(lang.code)) {
                   cloneTextNode.textAlignHorizontal = 'RIGHT';
                 }
@@ -240,12 +240,12 @@ figma.ui.onmessage = async function(msg) {
       }
       
       figma.ui.postMessage({ type: 'create-result', success: true, count: createdCount });
-      figma.notify('✅ Создано ' + createdCount + ' локализованных фреймов');
-      
+      figma.notify('✅ Created ' + createdCount + ' localized frames');
+
     } catch (error) {
       console.error('Error:', error);
       figma.ui.postMessage({ type: 'create-result', success: false, error: error.message });
-      figma.notify('❌ Ошибка: ' + error.message, { error: true });
+      figma.notify('❌ Error: ' + error.message, { error: true });
     }
   }
   
